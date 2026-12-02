@@ -1,0 +1,42 @@
+const int pinX = A0;
+const int pinY = A1;
+const int pinButon = 2;
+
+int merkez = 512;
+int oluBolge = 40; 
+int hassasiyet = 5; // Hızı artırdık (İsterseniz 30-40 yapabilirsiniz)
+
+void setup() {
+  Serial.begin(115200); // Hızlı haberleşme için 115200 yapıldı
+  pinMode(pinButon, INPUT_PULLUP);
+}
+
+void loop() {
+  int xDeger = analogRead(pinX);
+  int yDeger = analogRead(pinY);
+  int butonDurum = digitalRead(pinButon);
+
+  int xFark = xDeger - merkez;
+  int yFark = yDeger - merkez;
+
+  int xHareket = 0;
+  int yHareket = 0;
+
+  if (abs(xFark) > oluBolge) {
+    xHareket = map(xFark, -512, 512, -hassasiyet, hassasiyet);
+  }
+  if (abs(yFark) > oluBolge) {
+    yHareket = map(yFark, -512, 512, -hassasiyet, hassasiyet);
+  }
+
+  int tiklama = (butonDurum == LOW) ? 1 : 0;
+
+  // Veriyi gönder
+  Serial.print(xHareket);
+  Serial.print(",");
+  Serial.print(yHareket);
+  Serial.print(",");
+  Serial.println(tiklama);
+
+  delay(5); // Beklemeyi 5 ms'ye düşürdük (akıcı hareket için)
+}
