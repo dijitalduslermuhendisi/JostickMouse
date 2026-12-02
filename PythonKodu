@@ -1,0 +1,53 @@
+import ctypes
+import serial
+import time
+
+# COM portunuzu kontrol edip gerekirse değiştirin:
+arduino_port = "COM6"
+baud_rate = 115200  # Arduino ile aynı hızda olmalı
+
+# Windows API Fare Tanımlamaları (Sıfır gecikme sağlar)
+MOUSEEVENTF_MOVE = 0x0001
+MOUSEEVENTF_LEFTDOWN = 0x0002
+MOUSEEVENTF_LEFTUP = 0x0004
+
+try:
+    ser = serial.Serial(arduino_port, baud_rate, timeout=0.01)
+    time.sleep(1)
+    print("Turbo Mouse Başlatıldı!")
+
+    tiklandi = False
+
+    while True:
+        line = ser.readline().decode("utf-8", errors="ignore").strip()
+        if line:
+            veriler = line.split(",")
+            if len(veriler) == 3:
+                try:
+                    x = int(veriler[0])
+                    y = int(veriler[1])
+                    buton = int(veriler[2])
+
+                    # Fareyi anlık ve gecikmesiz hareket ettir
+                    if x != 0 or y != 0:
+                        ctypes.windll.user32.mouse_event(
+                            MOUSEEVENTF_MOVE, -x, y, 0, 0
+                        )
+
+                    # Tıklama Kontrolü
+                    if buton == 1 and not tiklandi:
+                        ctypes.windll.user32.mouse_event(
+                            MOUSEEVENTF_LEFTDOWN, 0, 0, 0, 0
+                        )
+                        tiklandi = True
+                    elif buton == 0 and tiklandi:
+                        ctypes.windll.user32.mouse_event(
+                            MOUSEEVENTF_LEFTUP, 0, 0, 0, 0
+                        )
+                        tiklandi = False
+
+                except ValueError:
+                    pass
+
+except Exception as e:
+    print("Hata:", e)
